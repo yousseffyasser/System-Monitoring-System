@@ -1,22 +1,37 @@
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-venv/
-.env/
-*.log
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
+# Version control
 .git
 .gitignore
-docker-compose.override.yml
-build/
-dist/
-*.egg-info/
-config.json
-.env.local
+.gitattributes
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.so
+.Python
+
+# Environments
+venv/
+.venv/
+ENV/
+.env
+
+# Testing and Documentation
+.pytest_cache/
+.coverage
 tests/
-prometheus-data/
-grafana-data/
+docs/
+README.md
+LICENSE
+
+# IDEs and local files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Docker and local orchestration files (if not needed in image)
+Dockerfile
+docker-compose.yml
+prometheus_data/
+grafana_data/
+*.log
