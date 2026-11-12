@@ -1,0 +1,11 @@
+sys  
+platform
+prometheus_client  
+Gauge 
+start_http_server
+Info
+collectors
+time
+psutil
+flask==2.3.2
+prometheus_client==0.17.1
