@@ -36,6 +36,5 @@ services:
       - grafana-data:/var/lib/grafana
 
 volumes:
-  exporter-data:
   prometheus-data:
   grafana-data:
