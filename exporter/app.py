@@ -2,8 +2,6 @@
 # calls the collector functions in a loop, sets the gauge values,
 # and starts the HTTP server on port 8000.
 from flask import Flask, Response
-from sys import platform
-import time
 from prometheus_client import Gauge, generate_latest, start_http_server, Info
 import collectors
 
