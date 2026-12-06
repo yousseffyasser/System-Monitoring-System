@@ -21,10 +21,12 @@ services:
       - prometheus-data:/prometheus
     ports:
       - "9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     restart: unless-stopped
     depends_on:
       python-exporter:
-        condition: service_healthy  
+        condition: service_healthy
 
   grafana:
     image: grafana/grafana:13.3.1
