@@ -71,6 +71,22 @@ def disk_usage() -> list[dict]:
         except OSError:
             # Ignore other inaccessible or unavailable mounts.
             continue
+
+    # Containers may expose no directory-like partitions through
+    # psutil.disk_partitions(); report the container root filesystem then.
+    if not disk_data:
+        try:
+            usage = psutil.disk_usage(os.path.abspath(os.sep))
+            disk_data.append({
+                "device": os.path.abspath(os.sep),
+                "mountpoint": os.path.abspath(os.sep),
+                "total": usage.total,
+                "used": usage.used,
+                "free": usage.free,
+                "percent": usage.percent
+            })
+        except OSError:
+            pass
             
     return disk_data
 
