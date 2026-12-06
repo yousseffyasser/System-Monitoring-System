@@ -36,7 +36,7 @@
       },
       "targets": [
         {
-          "expr": "system_total_cpu_percent",
+          "expr": "system_total_cpu_percent{instance=\"python-exporter:8000\"}",
           "legendFormat": "CPU",
           "refId": "A"
         }
@@ -64,7 +64,7 @@
       },
       "targets": [
         {
-          "expr": "system_memory_used_bytes",
+          "expr": "system_memory_used_bytes{instance=\"python-exporter:8000\"}",
           "refId": "A"
         }
       ]
@@ -85,7 +85,7 @@
       },
       "targets": [
         {
-          "expr": "system_process_count",
+          "expr": "system_process_count{instance=\"python-exporter:8000\"}",
           "refId": "A"
         }
       ]
@@ -112,7 +112,7 @@
       },
       "targets": [
         {
-          "expr": "system_total_cpu_percent",
+          "expr": "system_total_cpu_percent{instance=\"python-exporter:8000\"}",
           "legendFormat": "CPU Usage",
           "refId": "A"
         }
@@ -140,7 +140,7 @@
         },
         "targets": [
           {
-            "expr": "system_uptime_seconds",
+            "expr": "system_uptime_seconds{instance=\"python-exporter:8000\"}",
             "refId": "A"
           }
         ]
@@ -167,7 +167,7 @@
       },
       "targets": [
         {
-          "expr": "system_load_average",
+          "expr": "system_load_average{instance=\"python-exporter:8000\"}",
           "legendFormat": "{{period}}",
           "refId": "A"
         }
@@ -192,7 +192,7 @@
       },
       "targets": [
         {
-          "expr": "system_kernel_info",
+          "expr": "system_kernel_info{instance=\"python-exporter:8000\"}",
           "instant": true,
           "legendFormat": "{{version}}",
           "refId": "A"
@@ -223,7 +223,7 @@
       },
       "targets": [
         {
-          "expr": "system_battery_percent",
+          "expr": "system_battery_percent{instance=\"python-exporter:8000\"}",
           "legendFormat": "Battery",
           "refId": "A"
         }
@@ -268,7 +268,7 @@
       },
       "targets": [
         {
-          "expr": "system_battery_plugged",
+          "expr": "system_battery_plugged{instance=\"python-exporter:8000\"}",
           "legendFormat": "Battery",
           "refId": "A"
         }
@@ -298,7 +298,36 @@
       },
       "targets": [
         {
-          "expr": "system_disk_usage_percent",
+          "expr": "system_disk_usage_percent{job=\"host-disk\"}",
+          "legendFormat": "{{mountpoint}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Disk Free",
+      "type": "gauge",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "system_disk_free_bytes{job=\"host-disk\"}",
           "legendFormat": "{{mountpoint}}",
           "refId": "A"
         }
