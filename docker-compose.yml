@@ -29,11 +29,23 @@ services:
   grafana:
     image: grafana/grafana:13.3.1
     container_name: grafana
+
     ports:
       - "3000:3000"
-    restart: unless-stopped
+
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+
     volumes:
       - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+    restart: unless-stopped
+
+    depends_on:
+      - prometheus
 
 volumes:
   prometheus-data:
