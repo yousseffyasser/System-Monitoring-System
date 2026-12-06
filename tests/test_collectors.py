@@ -9,9 +9,9 @@ from exporter import collectors
 class DiskUsageTests(unittest.TestCase):
     def test_returns_usage_once_per_device(self):
         partitions = [
-            SimpleNamespace(device="disk-a", mountpoint="/mnt/a"),
-            SimpleNamespace(device="disk-a", mountpoint="/mnt/a-alias"),
-            SimpleNamespace(device="disk-b", mountpoint="/mnt/b"),
+            SimpleNamespace(device="disk-a", mountpoint="/mnt/a", opts="rw", fstype="ext4"),
+            SimpleNamespace(device="disk-a", mountpoint="/mnt/a-alias", opts="rw", fstype="ext4"),
+            SimpleNamespace(device="disk-b", mountpoint="/mnt/b", opts="rw", fstype="ext4"),
         ]
         usage_a = SimpleNamespace(total=1000, used=400, free=600, percent=40.0)
         usage_b = SimpleNamespace(total=2000, used=500, free=1500, percent=25.0)
@@ -55,10 +55,10 @@ class DiskUsageTests(unittest.TestCase):
 
     def test_skips_non_directories_and_unavailable_mounts(self):
         partitions = [
-            SimpleNamespace(device="disk-file", mountpoint="/not-a-directory"),
-            SimpleNamespace(device="disk-permission", mountpoint="/permission-denied"),
-            SimpleNamespace(device="disk-oserror", mountpoint="/unavailable"),
-            SimpleNamespace(device="disk-good", mountpoint="/available"),
+            SimpleNamespace(device="disk-file", mountpoint="/not-a-directory", opts="rw", fstype="ext4"),
+            SimpleNamespace(device="disk-permission", mountpoint="/permission-denied", opts="rw", fstype="ext4"),
+            SimpleNamespace(device="disk-oserror", mountpoint="/unavailable", opts="rw", fstype="ext4"),
+            SimpleNamespace(device="disk-good", mountpoint="/available", opts="rw", fstype="ext4"),
         ]
         valid_usage = SimpleNamespace(total=500, used=125, free=375, percent=25.0)
 
@@ -99,6 +99,40 @@ class DiskUsageTests(unittest.TestCase):
             ],
         )
 
+    def test_skips_read_only_and_image_filesystems(self):
+        partitions = [
+            SimpleNamespace(
+                device="snap-image",
+                mountpoint="/snap/app",
+                opts="ro,nodev,relatime",
+                fstype="squashfs",
+            ),
+            SimpleNamespace(
+                device="iso-image",
+                mountpoint="/media/image",
+                opts="rw,relatime",
+                fstype="iso9660",
+            ),
+            SimpleNamespace(
+                device="disk-good",
+                mountpoint="/data",
+                opts="rw,relatime",
+                fstype="ext4",
+            ),
+        ]
+        valid_usage = SimpleNamespace(total=1000, used=300, free=700, percent=30.0)
+
+        with (
+            patch.object(collectors.psutil, "disk_partitions", return_value=partitions),
+            patch.object(collectors.os.path, "isdir", return_value=True) as isdir,
+            patch.object(collectors.psutil, "disk_usage", return_value=valid_usage) as disk_usage,
+        ):
+            result = collectors.disk_usage()
+
+        self.assertEqual([drive["mountpoint"] for drive in result], ["/data"])
+        isdir.assert_called_once_with("/data")
+        disk_usage.assert_called_once_with("/data")
+
 
 class BasicCollectorTests(unittest.TestCase):
     def test_memory_used_bytes_returns_used_memory(self):
@@ -108,6 +142,14 @@ class BasicCollectorTests(unittest.TestCase):
             return_value=SimpleNamespace(used=12345),
         ):
             self.assertEqual(collectors.memory_used_bytes(), 12345)
+
+    def test_memory_total_bytes_returns_total_memory(self):
+        with patch.object(
+            collectors.psutil,
+            "virtual_memory",
+            return_value=SimpleNamespace(total=98765),
+        ):
+            self.assertEqual(collectors.memory_total_bytes(), 98765)
 
     def test_load_average_returns_system_values(self):
         expected = (0.5, 0.4, 0.3)
