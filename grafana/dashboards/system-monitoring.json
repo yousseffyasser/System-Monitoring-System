@@ -117,6 +117,33 @@
           "refId": "A"
         }
       ]
-    }
+    },
+    {
+        "id": 5,
+        "title": "Device's Uptime",
+        "type": "stat",
+        "gridPos": {
+          "h": 8,
+          "w": 6,
+          "x": 0,
+          "y": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s"
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "expr": "system_uptime_seconds",
+            "refId": "A"
+          }
+        ]
+      }
   ]
 }
