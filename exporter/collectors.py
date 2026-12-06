@@ -74,6 +74,42 @@ def disk_usage() -> list[dict]:
 
     return disk_data
 
+def disk_io_counters() -> list[dict[str, int | str]]:
+    try:
+        counters = psutil.disk_io_counters(perdisk=True, nowrap=True)
+    except (OSError, NotImplementedError):
+        return []
+
+    if not counters:
+        return []
+
+    return [
+        {
+            "disk": disk,
+            "read_bytes": stats.read_bytes,
+            "write_bytes": stats.write_bytes,
+        }
+        for disk, stats in counters.items()
+    ]
+
+def network_io_counters() -> list[dict[str, int | str]]:
+    try:
+        counters = psutil.net_io_counters(pernic=True, nowrap=True)
+    except (OSError, NotImplementedError):
+        return []
+
+    if not counters:
+        return []
+
+    return [
+        {
+            "interface": interface,
+            "bytes_received": stats.bytes_recv,
+            "bytes_sent": stats.bytes_sent,
+        }
+        for interface, stats in counters.items()
+    ]
+
 def sockets() -> dict[str, int | str]:
     """Return socket counts and collection status without raising AccessDenied."""
     try:
