@@ -2,11 +2,11 @@
 
 Prometheus, Grafana, and the main Python exporter run in Docker. The main
 exporter supplies the existing system panels. A second copy of the exporter
-runs on the monitored host on port 8001; Prometheus keeps only its disk metrics,
-so the disk panels report host drives while the other panels keep their
+runs on the monitored host on port 8001; Prometheus keeps its disk capacity,
+disk I/O, and network traffic metrics, while the other panels keep their
 original data source.
 
-## Run the host disk exporter
+## Run the host system exporter
 
 Use the existing `system_monitoring_venv` environment from the repository root.
 If setting up a fresh checkout, create that environment and install the
@@ -53,11 +53,11 @@ Set `GRAFANA_ADMIN_USER` and `GRAFANA_ADMIN_PASSWORD`, then start the containers
 docker compose up -d
 ```
 
-Prometheus scrapes the main exporter in Compose and the host disk exporter at
-`host.docker.internal:8001`. Docker Desktop provides this host address on macOS
-and Windows; Compose also configures the `host-gateway` mapping used by Docker
-Engine on Linux. If Prometheus runs on a different machine, change the
-`host-disk` target in `prometheus/prometheus.yml` to the monitored host's DNS
+Prometheus scrapes the main exporter in Compose and the host system exporter at
+`host.docker.internal:8001`. Docker Desktop provides this host address on
+macOS and Windows; Compose also configures the `host-gateway` mapping used by
+Docker Engine on Linux. If Prometheus runs on a different machine, change the
+`host-system` target in `prometheus/prometheus.yml` to the monitored host's DNS
 name or IP address.
 
 Open Grafana at <http://localhost:3000> and Prometheus at
