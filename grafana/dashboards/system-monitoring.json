@@ -427,6 +427,66 @@
           "refId": "B"
         }
       ]
+    },
+    {
+      "id": 15,
+      "title": "CPU Usage Per Core",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "system_cpu_core_percent{instance=\"python-exporter:8000\"}",
+          "legendFormat": "{{core}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Host Memory Usage",
+      "type": "gauge",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "100 * system_memory_used_bytes{job=\"host-system\"} / system_memory_total_bytes{job=\"host-system\"}",
+          "legendFormat": "Host Memory",
+          "refId": "A"
+        }
+      ]
     }
   ]
 }
