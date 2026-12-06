@@ -298,7 +298,7 @@
       },
       "targets": [
         {
-          "expr": "system_disk_usage_percent{job=\"host-disk\"}",
+          "expr": "system_disk_usage_percent{job=\"host-system\"}",
           "legendFormat": "{{mountpoint}}",
           "refId": "A"
         }
@@ -327,7 +327,7 @@
       },
       "targets": [
         {
-          "expr": "system_disk_free_bytes{job=\"host-disk\"}",
+          "expr": "system_disk_free_bytes{job=\"host-system\"}",
           "legendFormat": "{{mountpoint}}",
           "refId": "A"
         }
@@ -359,6 +359,72 @@
           "expr": "system_sockets_count{instance=\"python-exporter:8000\"}",
           "legendFormat": "{{protocol}}",
           "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Disk I/O Throughput",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "rate(system_disk_read_bytes_total{job=\"host-system\"}[5m])",
+          "legendFormat": "{{disk}} read",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(system_disk_write_bytes_total{job=\"host-system\"}[5m])",
+          "legendFormat": "{{disk}} written",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Network Throughput",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "rate(system_network_bytes_received_total{job=\"host-system\"}[5m])",
+          "legendFormat": "{{interface}} received",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(system_network_bytes_sent_total{job=\"host-system\"}[5m])",
+          "legendFormat": "{{interface}} sent",
+          "refId": "B"
         }
       ]
     }
