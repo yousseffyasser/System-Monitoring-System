@@ -1,6 +1,9 @@
 global:
   scrape_interval: 5s
 
+rule_files:
+  - /etc/prometheus/alerts.yml
+
 scrape_configs:
   - job_name: 'python-exporter'
     static_configs:
@@ -10,5 +13,5 @@ scrape_configs:
       - targets: ['host.docker.internal:8001']
     metric_relabel_configs:
       - source_labels: [__name__]
-        regex: 'system_disk_usage_percent|system_disk_free_bytes|system_disk_read_bytes_total|system_disk_write_bytes_total|system_network_bytes_received_total|system_network_bytes_sent_total'
+        regex: 'system_total_cpu_percent|system_disk_usage_percent|system_disk_free_bytes|system_disk_read_bytes_total|system_disk_write_bytes_total|system_network_bytes_received_total|system_network_bytes_sent_total'
         action: keep
