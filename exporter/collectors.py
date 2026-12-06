@@ -9,10 +9,14 @@ import socket
 import logging
 
 logger = logging.getLogger(__name__)
+READ_ONLY_FILESYSTEMS = {"erofs", "iso9660", "squashfs"}
 
 
 def memory_used_bytes() -> int:
     return psutil.virtual_memory().used
+
+def memory_total_bytes() -> int:
+    return psutil.virtual_memory().total
 
 def load_average() -> tuple[float, float, float]:
     return psutil.getloadavg()
@@ -50,7 +54,14 @@ def disk_usage() -> list[dict]:
     seen_devices = set()
     # psutil.disk_partitions() gets all mounted drives/volumes
     for partition in psutil.disk_partitions():
-        if partition.device in seen_devices or not os.path.isdir(partition.mountpoint):
+        mount_options = set((partition.opts or "").lower().split(","))
+        filesystem = (partition.fstype or "").lower()
+        if (
+            partition.device in seen_devices
+            or "ro" in mount_options
+            or filesystem in READ_ONLY_FILESYSTEMS
+            or not os.path.isdir(partition.mountpoint)
+        ):
             continue
 
         try:
