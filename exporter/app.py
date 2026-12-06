@@ -3,6 +3,7 @@
 # and starts the HTTP server on port 8000.
 from flask import Flask, Response
 from prometheus_client import Gauge, generate_latest, start_http_server, Info
+import os
 import collectors
 
 # Initialize once the first call doesn't return 0.0
@@ -95,4 +96,4 @@ def metrics():
     return Response(generate_latest(), 200, {'Content-Type': 'text/plain; charset=utf-8'})
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8000)
+    app.run(host="0.0.0.0", port=int(os.environ.get("EXPORTER_PORT", "8000")))
