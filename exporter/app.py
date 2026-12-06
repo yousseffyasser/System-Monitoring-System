@@ -11,6 +11,7 @@ collectors.get_total_cpu_percent()
 collectors.get_cpu_percpu_percent()
 
 mem_used_gauge = Gauge("system_memory_used_bytes", "Used memory in bytes")
+mem_total_gauge = Gauge("system_memory_total_bytes", "Total memory in bytes")
 procs_gauge = Gauge("system_process_count", "Number of running processes")
 total_cpu_gauge = Gauge('system_total_cpu_percent', 'Total system CPU usage percentage')
 cpu_core_percent_gauge = Gauge("system_cpu_core_percent", "CPU usage per core", ['core'])  
@@ -54,6 +55,7 @@ _last_network_io: dict[str, tuple[int, int]] = {}
 def update():
     # Memory usage
     mem_used_gauge.set(collectors.memory_used_bytes())
+    mem_total_gauge.set(collectors.memory_total_bytes())
 
     # Number of processes running
     procs_gauge.set(collectors.process_count())
