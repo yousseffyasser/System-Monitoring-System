@@ -172,6 +172,32 @@
           "refId": "A"
         }
       ]
+    },
+    {
+      "id": 7,
+      "title": "Kernel Version",
+      "type": "stat",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "options": {
+        "textMode": "name"
+      },
+      "targets": [
+        {
+          "expr": "system_kernel_info",
+          "instant": true,
+          "legendFormat": "{{version}}",
+          "refId": "A"
+        }
+      ]
     }
   ]
 }
