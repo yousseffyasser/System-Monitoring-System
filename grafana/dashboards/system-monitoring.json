@@ -306,7 +306,7 @@
     },
     {
       "id": 11,
-      "title": "Disk Free",
+      "title": "Free Disk Space",
       "type": "gauge",
       "gridPos": {
         "h": 8,
@@ -329,6 +329,35 @@
         {
           "expr": "system_disk_free_bytes{job=\"host-disk\"}",
           "legendFormat": "{{mountpoint}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Socket Connections",
+      "type": "gauge",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "system_sockets_count{instance=\"python-exporter:8000\"}",
+          "legendFormat": "{{protocol}}",
           "refId": "A"
         }
       ]
