@@ -273,6 +273,36 @@
           "refId": "A"
         }
       ]
+    },
+    {
+      "id": 10,
+      "title": "Disk Usage",
+      "type": "gauge",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "system_disk_usage_percent",
+          "legendFormat": "{{mountpoint}}",
+          "refId": "A"
+        }
+      ]
     }
   ]
 }
