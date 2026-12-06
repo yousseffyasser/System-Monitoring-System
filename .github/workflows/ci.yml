@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: exporter/requirements.txt
+
+      - name: Install exporter dependencies
+        run: python -m pip install -r exporter/requirements.txt
+
+      - name: Compile Python source
+        run: python -m compileall -q exporter
+
+      - name: Validate Grafana dashboard JSON
+        run: python -m json.tool grafana/dashboards/system-monitoring.json > /dev/null
+
+      - name: Validate Docker Compose configuration
+        env:
+          GRAFANA_ADMIN_USER: ci
+          GRAFANA_ADMIN_PASSWORD: ci-only
+        run: docker compose config --quiet
+
+      - name: Validate Prometheus configuration
+        run: |
+          docker run --rm \
+            --entrypoint /bin/promtool \
+            -v "${GITHUB_WORKSPACE}/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro" \
+            prom/prometheus:v3.15.1 \
+            check config /etc/prometheus/prometheus.yml
+
+      - name: Build exporter image
+        run: docker build --tag system-monitoring-exporter:ci ./exporter
