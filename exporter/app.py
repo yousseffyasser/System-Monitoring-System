@@ -2,7 +2,7 @@
 # calls the collector functions in a loop, sets the gauge values,
 # and starts the HTTP server on port 8000.
 from flask import Flask, Response
-from prometheus_client import Gauge, generate_latest, start_http_server, Info
+from prometheus_client import Counter, Gauge, generate_latest, start_http_server, Info
 import os
 import collectors
 
@@ -30,6 +30,25 @@ socket_collection_success = Gauge(
     "Whether socket metrics were collected successfully (1=yes, 0=no)",
 )
 socket_gauge = Gauge('system_sockets_count', 'Number of active network sockets', ['protocol'])
+disk_read_bytes_total = Counter(
+    "system_disk_read_bytes_total", "Cumulative bytes read from each disk", ["disk"]
+)
+disk_write_bytes_total = Counter(
+    "system_disk_write_bytes_total", "Cumulative bytes written to each disk", ["disk"]
+)
+network_bytes_received_total = Counter(
+    "system_network_bytes_received_total",
+    "Cumulative bytes received by each network interface",
+    ["interface"],
+)
+network_bytes_sent_total = Counter(
+    "system_network_bytes_sent_total",
+    "Cumulative bytes sent by each network interface",
+    ["interface"],
+)
+
+_last_disk_io: dict[str, tuple[int, int]] = {}
+_last_network_io: dict[str, tuple[int, int]] = {}
 
 
 def update():
@@ -74,6 +93,31 @@ def update():
         # Update metrics labeled by the specific drive mountpoint
         disk_percent_gauge.labels(mountpoint=mount).set(drive['percent'])
         disk_free_gauge.labels(mountpoint=mount).set(drive['free'])
+
+    # Disk I/O counters: increment Prometheus counters by the change since
+    # the previous scrape.
+    for drive in collectors.disk_io_counters():
+        disk = str(drive["disk"])
+        read_bytes = int(drive["read_bytes"])
+        write_bytes = int(drive["write_bytes"])
+        previous_read, previous_write = _last_disk_io.get(disk, (0, 0))
+        disk_read_bytes_total.labels(disk=disk).inc(max(0, read_bytes - previous_read))
+        disk_write_bytes_total.labels(disk=disk).inc(max(0, write_bytes - previous_write))
+        _last_disk_io[disk] = (read_bytes, write_bytes)
+
+    # Network I/O counters: increment by per-interface byte deltas.
+    for nic in collectors.network_io_counters():
+        interface = str(nic["interface"])
+        bytes_received = int(nic["bytes_received"])
+        bytes_sent = int(nic["bytes_sent"])
+        previous_received, previous_sent = _last_network_io.get(interface, (0, 0))
+        network_bytes_received_total.labels(interface=interface).inc(
+            max(0, bytes_received - previous_received)
+        )
+        network_bytes_sent_total.labels(interface=interface).inc(
+            max(0, bytes_sent - previous_sent)
+        )
+        _last_network_io[interface] = (bytes_received, bytes_sent)
 
     # Sockets
     sock_data = collectors.sockets()
