@@ -6,6 +6,8 @@ providers:
     folder: System Monitoring
     type: file
     disableDeletion: false
+    allowUiUpdates: false
+    updateIntervalSeconds: 15
     editable: true
     options:
       path: /var/lib/grafana/dashboards
