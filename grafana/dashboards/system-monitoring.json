@@ -198,6 +198,36 @@
           "refId": "A"
         }
       ]
+    },
+    {
+      "id": 8,
+      "title": "Battery Charge",
+      "type": "gauge",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "system_battery_percent",
+          "legendFormat": "Battery",
+          "refId": "A"
+        }
+      ]
     }
   ]
 }
