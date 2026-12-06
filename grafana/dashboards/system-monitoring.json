@@ -228,6 +228,51 @@
           "refId": "A"
         }
       ]
+    },
+    {
+      "id": 9,
+      "title": "Battery Plugged In",
+      "type": "gauge",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "max": 1,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unplugged",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Plugged in",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "system_battery_plugged",
+          "legendFormat": "Battery",
+          "refId": "A"
+        }
+      ]
     }
   ]
 }
