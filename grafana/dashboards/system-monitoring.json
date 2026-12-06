@@ -144,6 +144,34 @@
             "refId": "A"
           }
         ]
-      }
+    },
+    {
+      "id": 6,
+      "title": "Load Average",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "system_load_average",
+          "legendFormat": "{{period}}",
+          "refId": "A"
+        }
+      ]
+    }
   ]
 }
