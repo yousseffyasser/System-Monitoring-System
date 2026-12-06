@@ -45,8 +45,17 @@ jobs:
           docker run --rm \
             --entrypoint /bin/promtool \
             -v "${GITHUB_WORKSPACE}/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro" \
+            -v "${GITHUB_WORKSPACE}/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro" \
             prom/prometheus:v3.15.1 \
             check config /etc/prometheus/prometheus.yml
+
+      - name: Validate Prometheus alert rules
+        run: |
+          docker run --rm \
+            --entrypoint /bin/promtool \
+            -v "${GITHUB_WORKSPACE}/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro" \
+            prom/prometheus:v3.15.1 \
+            check rules /etc/prometheus/alerts.yml
 
       - name: Build exporter image
         run: docker build --tag system-monitoring-exporter:ci ./exporter
