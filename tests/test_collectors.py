@@ -160,21 +160,34 @@ class BasicCollectorTests(unittest.TestCase):
         with patch.object(collectors.psutil, "pids", return_value=[10, 20, 30]):
             self.assertEqual(collectors.process_count(), 3)
 
-    def test_get_total_cpu_percent_requests_total_sample(self):
-        with patch.object(collectors.psutil, "cpu_percent", return_value=27.5) as cpu:
-            self.assertEqual(collectors.get_total_cpu_percent(), 27.5)
-        cpu.assert_called_once_with(interval=None, percpu=False)
+    # def test_get_total_cpu_percent_requests_total_sample(self):
+    #     with patch.object(collectors.psutil, "cpu_percent", return_value=27.5) as cpu:
+    #         self.assertEqual(collectors.get_total_cpu_percent(), 27.5)
+    #     cpu.assert_called_once_with(interval=None, percpu=False)
 
-    def test_get_cpu_percpu_percent_names_each_core(self):
-        with patch.object(
-            collectors.psutil,
-            "cpu_percent",
-            return_value=[10.0, 22.5, 0.0],
-        ) as cpu:
-            result = collectors.get_cpu_percpu_percent()
+    # def test_get_cpu_percpu_percent_names_each_core(self):
+    #     with patch.object(
+    #         collectors.psutil,
+    #         "cpu_percent",
+    #         return_value=[10.0, 22.5, 0.0],
+    #     ) as cpu:
+    #         result = collectors.get_cpu_percpu_percent()
 
-        self.assertEqual(result, [("cpu0", 10.0), ("cpu1", 22.5), ("cpu2", 0.0)])
-        cpu.assert_called_once_with(interval=None, percpu=True)
+    #     self.assertEqual(result, [("cpu0", 10.0), ("cpu1", 22.5), ("cpu2", 0.0)])
+    #     cpu.assert_called_once_with(interval=None, percpu=True)
+
+    def test_cpu_getters_return_latest_sample(self):
+        with patch.object(collectors, "_latest_cpu_percpu", [10.0, 20.0, 30.0]):
+            self.assertEqual(collectors.get_total_cpu_percent(), 20.0)
+            self.assertEqual(
+                collectors.get_cpu_percpu_percent(),
+                [("cpu0", 10.0), ("cpu1", 20.0), ("cpu2", 30.0)],
+            )
+
+    def test_cpu_getters_return_zero_before_first_sample(self):
+        with patch.object(collectors, "_latest_cpu_percpu", []):
+            self.assertEqual(collectors.get_total_cpu_percent(), 0.0)
+            self.assertEqual(collectors.get_cpu_percpu_percent(), [])
 
     def test_uptime_is_current_time_minus_boot_time(self):
         with (
