@@ -9,7 +9,7 @@ metrics in Prometheus format, Prometheus scrapes them and evaluates alert rules,
 Grafana shows a dashboard that is provisioned from files, so no manual setup in the
 UI is needed.
 
-![Dashboard](docs/dashboard.png)
+![Dashboard](docs/dashboard/dashboard-1.png)
 
 ## Features
 
@@ -118,7 +118,7 @@ Defined in `prometheus/alerts.yml` and validated in CI with `promtool check rule
 | `HostMemoryUsageHigh` | host memory above 90% | 5 min | warning |
 | `HostDiskUsageHigh` | any disk above 90% | 10 min | warning |
 
-![Alerts firing](docs/alerts-firing.png)
+![Alerts firing](docs/alerts_firing/cpu-usage-firing.png)
 
 **How the alerts were verified:** `ExporterTargetDown` was triggered by stopping the exporter, `HostMemoryUsageHigh` fired under the machine's real memory usage, `HostCpuUsageHigh` fired under a synthetic CPU load, and `HostDiskUsageHigh` was verified by temporarily lowering its threshold, since the disk wasn't actually full.
 
