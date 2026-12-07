@@ -1,4 +1,3 @@
-
 {
   "uid": "system-monitoring",
   "title": "System Monitoring Dashboard",
@@ -36,7 +35,7 @@
       },
       "targets": [
         {
-          "expr": "system_total_cpu_percent{instance=\"python-exporter:8000\"}",
+          "expr": "system_total_cpu_percent{job=\"host-system\"}",
           "legendFormat": "CPU",
           "refId": "A"
         }
@@ -112,7 +111,7 @@
       },
       "targets": [
         {
-          "expr": "system_total_cpu_percent{instance=\"python-exporter:8000\"}",
+          "expr": "system_total_cpu_percent{job=\"host-system\"}",
           "legendFormat": "CPU Usage",
           "refId": "A"
         }
@@ -452,7 +451,7 @@
       },
       "targets": [
         {
-          "expr": "system_cpu_core_percent{instance=\"python-exporter:8000\"}",
+          "expr": "system_cpu_core_percent{job=\"host-system\"}",
           "legendFormat": "{{core}}",
           "refId": "A"
         }
