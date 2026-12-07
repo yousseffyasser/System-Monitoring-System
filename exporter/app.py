@@ -7,8 +7,7 @@ import os
 import collectors
 
 # Initialize once the first call doesn't return 0.0
-collectors.get_total_cpu_percent()
-collectors.get_cpu_percpu_percent()
+collectors.start_cpu_sampler()
 
 mem_used_gauge = Gauge("system_memory_used_bytes", "Used memory in bytes")
 mem_total_gauge = Gauge("system_memory_total_bytes", "Total memory in bytes")

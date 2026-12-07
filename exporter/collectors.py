@@ -7,6 +7,7 @@ import psutil
 import platform
 import socket
 import logging
+import threading
 
 logger = logging.getLogger(__name__)
 READ_ONLY_FILESYSTEMS = {"erofs", "iso9660", "squashfs"}
@@ -23,14 +24,37 @@ def load_average() -> tuple[float, float, float]:
 
 def process_count() -> int:
     return len(psutil.pids())
+# def get_total_cpu_percent() -> float:
+#     # interval=None takes a non-blocking sample since the last call
+#     return psutil.cpu_percent(interval=None, percpu=False)
+
+# def get_cpu_percpu_percent() -> list[tuple[str, float]]:
+#     percentages = psutil.cpu_percent(interval=None, percpu=True)
+#     # Returns a clean list of pairs like [("cpu0", 12.5), ("cpu1", 8.0), ...]
+#     return [(f"cpu{i}", val) for i, val in enumerate(percentages)]
+
+_cpu_lock = threading.Lock()
+_latest_cpu_percpu: list[float] = []
+
+def _sample_cpu_forever(interval: float = 1.0) -> None:
+    global _latest_cpu_percpu
+    while True:
+        sample = psutil.cpu_percent(interval=interval, percpu=True)
+        with _cpu_lock:
+            _latest_cpu_percpu = sample
+
+def start_cpu_sampler(interval: float = 1.0) -> None:
+    threading.Thread(target=_sample_cpu_forever, args=(interval,), daemon=True).start()
+
 def get_total_cpu_percent() -> float:
-    # interval=None takes a non-blocking sample since the last call
-    return psutil.cpu_percent(interval=None, percpu=False)
+    with _cpu_lock:
+        values = list(_latest_cpu_percpu)
+    return sum(values) / len(values) if values else 0.0
 
 def get_cpu_percpu_percent() -> list[tuple[str, float]]:
-    percentages = psutil.cpu_percent(interval=None, percpu=True)
-    # Returns a clean list of pairs like [("cpu0", 12.5), ("cpu1", 8.0), ...]
-    return [(f"cpu{i}", val) for i, val in enumerate(percentages)]
+    with _cpu_lock:
+        values = list(_latest_cpu_percpu)
+    return [(f"cpu{i}", val) for i, val in enumerate(values)]
 
 def uptime() -> float:
     # Returns the total elapsed seconds since the system booted
