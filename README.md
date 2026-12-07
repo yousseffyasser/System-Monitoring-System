@@ -9,7 +9,7 @@ metrics in Prometheus format, Prometheus scrapes them and evaluates alert rules,
 Grafana shows a dashboard that is provisioned from files, so no manual setup in the
 UI is needed.
 
-![Dashboard](docs/dashboard/dashboard-1.png)
+![Dashboard](docs/dashboard/dashboard-3.png)
 
 ## Features
 
